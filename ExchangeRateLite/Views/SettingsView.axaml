@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:SettingsViewModel"
+             x:Class="ExchangeRateLite.Views.SettingsView">
+  <ScrollViewer>
+    <StackPanel Margin="30" Spacing="20">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h1" Text="设置" />
+        <TextBlock Classes="muted" Text="管理默认货币对、展示精度和本地数据。" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <TextBlock Text="默认值" Classes="h2" />
+          <Grid ColumnDefinitions="*,*,*">
+            <StackPanel Spacing="6">
+              <TextBlock Text="默认基准币种" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding DefaultBaseCurrency}"
+                        IsTextSearchEnabled="True"
+                        DisplayMemberBinding="{Binding Label}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6" Margin="12,0">
+              <TextBlock Text="默认目标币种" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding DefaultQuoteCurrency}"
+                        IsTextSearchEnabled="True"
+                        DisplayMemberBinding="{Binding Label}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6">
+              <TextBlock Text="金额小数位" Classes="caption" />
+              <ComboBox ItemsSource="{Binding DecimalPlacesOptions}"
+                        SelectedItem="{Binding DecimalPlaces}" />
+            </StackPanel>
+          </Grid>
+          <Button Classes="primary"
+                  Content="保存设置"
+                  HorizontalAlignment="Left"
+                  IsEnabled="{Binding IsNotBusy}"
+                  Command="{Binding SaveCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,*">
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <TextBlock Text="本地数据" Classes="h2" />
+            <TextBlock Text="{Binding CacheCount, StringFormat='当前汇率缓存 {0} 条'}"
+                       Classes="muted" />
+            <WrapPanel>
+              <Button Classes="ghost" Content="刷新币种目录"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding RefreshCatalogCommand}"
+                      Margin="0,0,8,8" />
+              <Button Classes="ghost" Content="刷新状态"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding RefreshStatusCommand}"
+                      Margin="0,0,8,8" />
+              <Button Classes="ghost" Content="清理汇率缓存"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ClearCacheCommand}"
+                      Margin="0,0,8,8" />
+              <Button Classes="ghost" Content="清理换算历史"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ClearHistoryCommand}"
+                      Margin="0,0,8,8" />
+              <Button Classes="ghost" Content="清理购物车"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ClearCartCommand}"
+                      Margin="0,0,8,8" />
+            </WrapPanel>
+            <TextBlock Text="{Binding StatusText}"
+                       Foreground="{StaticResource PositiveBrush}"
+                       IsVisible="{Binding StatusText, Converter={StaticResource StringNotEmptyConverter}}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Margin="18,0,0,0">
+          <StackPanel Spacing="14">
+            <TextBlock Text="数据来源" Classes="h2" />
+            <TextBlock Text="{Binding SourceText}"
+                       TextWrapping="Wrap"
+                       Classes="muted" />
+            <TextBlock Text="{Binding NetworkText}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding VersionText}" Classes="caption" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border IsVisible="{Binding HasError}"
+              Background="#FEF1F1"
+              CornerRadius="10"
+              Padding="12">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource NegativeBrush}" />
+          <Button Classes="ghost"
+                  Content="刷新状态"
+                  HorizontalAlignment="Left"
+                  Command="{Binding RetryCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

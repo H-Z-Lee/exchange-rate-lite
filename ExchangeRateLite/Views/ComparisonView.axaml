@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:controls="using:ExchangeRateLite.Controls"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:ComparisonViewModel"
+             x:Class="ExchangeRateLite.Views.ComparisonView">
+  <ScrollViewer>
+    <StackPanel Margin="30" Spacing="20">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h1" Text="多币种对比" />
+        <TextBlock Classes="muted"
+                   Text="把不同汇率的起点统一为 100，比较同一时段内的相对变化。" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="1.2*,*,*,*">
+            <StackPanel Spacing="6">
+              <TextBlock Text="基准币种" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding SelectedBaseCurrency}"
+                        DisplayMemberBinding="{Binding Label}"
+                        IsTextSearchEnabled="True"
+                        IsEnabled="{Binding IsNotBusy}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0">
+              <TextBlock Text="目标 1" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding Target1}"
+                        DisplayMemberBinding="{Binding Label}"
+                        IsTextSearchEnabled="True"
+                        IsEnabled="{Binding IsNotBusy}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6" Margin="12,0,0,0">
+              <TextBlock Text="目标 2" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding Target2}"
+                        DisplayMemberBinding="{Binding Label}"
+                        IsTextSearchEnabled="True"
+                        IsEnabled="{Binding IsNotBusy}" />
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="6" Margin="12,0,0,0">
+              <TextBlock Text="目标 3（可选）" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding Target3}"
+                        DisplayMemberBinding="{Binding Label}"
+                        IsTextSearchEnabled="True"
+                        IsEnabled="{Binding IsNotBusy}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Classes="ghost" Content="7天"
+                      Classes.active="{Binding Is7Days}"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ChangePeriodCommand}" CommandParameter="7" />
+              <Button Classes="ghost" Content="30天"
+                      Classes.active="{Binding Is30Days}"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ChangePeriodCommand}" CommandParameter="30" />
+              <Button Classes="ghost" Content="90天"
+                      Classes.active="{Binding Is90Days}"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ChangePeriodCommand}" CommandParameter="90" />
+            </StackPanel>
+            <Button Grid.Column="2"
+                    Classes="primary"
+                    Content="生成对比"
+                    IsEnabled="{Binding IsNotBusy}"
+                    Command="{Binding CompareCommand}" />
+          </Grid>
+          <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsBusy}" />
+          <Border IsVisible="{Binding HasError}"
+                  Background="#FEF1F1"
+                  CornerRadius="10"
+                  Padding="12">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource NegativeBrush}" />
+              <Button Classes="ghost"
+                      Content="重试"
+                      HorizontalAlignment="Left"
+                      Command="{Binding RetryCommand}" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding StatusText}"
+                     Classes="caption"
+                     IsVisible="{Binding StatusText, Converter={StaticResource StringNotEmptyConverter}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding HasComparison}">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="归一化走势" Classes="h2" />
+            <TextBlock Grid.Column="1" Text="{Binding DataInfo}" Classes="caption" />
+          </Grid>
+          <controls:ComparisonChart Series="{Binding Series}" Height="330" />
+          <ItemsControl ItemsSource="{Binding SummaryRows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ComparisonSummaryRow">
+                <Border Classes="soft" Margin="0,0,10,10">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{Binding CurrencyCode}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ChangeText}"
+                               Foreground="{Binding IsPositive, Converter={StaticResource BoolToBrushConverter}}"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding HighText}" Classes="caption" />
+                    <TextBlock Text="{Binding LowText}" Classes="caption" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

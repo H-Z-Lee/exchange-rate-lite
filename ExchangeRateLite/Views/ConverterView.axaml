@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:models="using:ExchangeRateLite.Library.Models"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:ConverterViewModel"
+             x:Class="ExchangeRateLite.Views.ConverterView"
+             x:Name="ConverterRoot">
+  <ScrollViewer>
+    <StackPanel Margin="30" Spacing="22">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h1" Text="汇率换算" />
+        <TextBlock Classes="muted"
+                   Text="输入金额，查看两种货币之间的公开参考汇率。" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="1.25*,0.9*">
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="18">
+            <Grid ColumnDefinitions="*,Auto,*">
+              <StackPanel Grid.Column="0" Spacing="7">
+                <TextBlock Text="基准币种" Classes="caption" />
+                <ComboBox ItemsSource="{Binding Currencies}"
+                          SelectedItem="{Binding SelectedBaseCurrency}"
+                          DisplayMemberBinding="{Binding Label}"
+                          IsTextSearchEnabled="True"
+                          IsEnabled="{Binding IsNotBusy}" />
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Content="⇄"
+                      Classes="ghost"
+                      VerticalAlignment="Bottom"
+                      Margin="10,0"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding SwapCommand}" />
+              <StackPanel Grid.Column="2" Spacing="7" Margin="10,0,0,0">
+                <TextBlock Text="目标币种" Classes="caption" />
+                <ComboBox ItemsSource="{Binding Currencies}"
+                          SelectedItem="{Binding SelectedQuoteCurrency}"
+                          DisplayMemberBinding="{Binding Label}"
+                          IsTextSearchEnabled="True"
+                          IsEnabled="{Binding IsNotBusy}" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="7">
+              <TextBlock Text="金额" Classes="caption" />
+              <TextBox Text="{Binding AmountText}"
+                       FontSize="24"
+                       IsEnabled="{Binding IsNotBusy}"
+                       Padding="14,10" />
+            </StackPanel>
+
+            <Border IsVisible="{Binding HasError}"
+                    Background="#FEF1F1"
+                    CornerRadius="10"
+                    Padding="14">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="{StaticResource NegativeBrush}"
+                           TextWrapping="Wrap" />
+                <Button Classes="ghost"
+                        Content="重试"
+                        HorizontalAlignment="Left"
+                        Command="{Binding RetryCommand}" />
+              </StackPanel>
+            </Border>
+
+            <Button Classes="primary"
+                    Content="开始换算"
+                    HorizontalAlignment="Left"
+                    IsEnabled="{Binding IsNotBusy}"
+                    Command="{Binding ConvertCommand}" />
+
+            <ProgressBar IsIndeterminate="True"
+                         Height="4"
+                         IsVisible="{Binding IsBusy}" />
+
+            <TextBlock Text="{Binding StatusText}"
+                       Classes="caption"
+                       IsVisible="{Binding StatusText, Converter={StaticResource StringNotEmptyConverter}}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Margin="20,0,0,0">
+          <StackPanel Spacing="16">
+            <TextBlock Text="换算结果" Classes="caption" />
+            <TextBlock Text="{Binding ResultText}" Classes="metric" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RateText}" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DataInfo}" Classes="caption" TextWrapping="Wrap" />
+            <Separator Background="{StaticResource LineBrush}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="查看走势" Command="{Binding ShowDetailCommand}" />
+              <Button Classes="ghost" Content="复制结果" Command="{Binding CopyResultCommand}" />
+              <Button Classes="ghost" Content="保存货币对" Command="{Binding SavePairCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding SaveStatus}"
+                       Foreground="{Binding SaveStatusIsSuccess, Converter={StaticResource BoolToBrushConverter}}"
+                       FontSize="12"
+                       IsVisible="{Binding SaveStatus, Converter={StaticResource StringNotEmptyConverter}}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card"
+              IsVisible="{Binding HasSavedPairs}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="常用货币对快捷入口" Classes="h2" />
+          <ItemsControl ItemsSource="{Binding SavedPairs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:SavedCurrencyPair">
+                <Button Classes="ghost"
+                        Content="{Binding PairText}"
+                        Margin="0,0,8,8"
+                        Command="{Binding #ConverterRoot.((vm:ConverterViewModel)DataContext).UseSavedPairCommand}"
+                        CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="soft">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="工作流提示" FontWeight="SemiBold" />
+            <TextBlock Classes="muted"
+                       Text="完成换算后可以保存货币对，或者进入走势页继续观察。历史记录会自动保存在本机。" />
+          </StackPanel>
+          <TextBlock Grid.Column="1"
+                     Text="{Binding CurrencyCountText}"
+                     FontSize="24"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource AccentBrush}"
+                     VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

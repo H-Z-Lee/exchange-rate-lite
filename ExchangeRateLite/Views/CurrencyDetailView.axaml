@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:controls="using:ExchangeRateLite.Controls"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:CurrencyDetailViewModel"
+             x:Class="ExchangeRateLite.Views.CurrencyDetailView">
+  <ScrollViewer>
+    <StackPanel Margin="30" Spacing="20">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h1" Text="{Binding PairText}" />
+          <TextBlock Classes="muted" Text="{Binding CurrentRateText}" />
+          <TextBlock Classes="muted" Text="{Binding ConversionExampleText}" />
+          <TextBlock Classes="caption" Text="{Binding SummaryText}" />
+          <TextBlock Classes="caption" Text="{Binding DataInfo}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Margin="20,0,0,0"
+                    VerticalAlignment="Center">
+          <Button Classes="ghost"
+                  Content="保存货币对"
+                  IsEnabled="{Binding IsNotBusy}"
+                  Command="{Binding SavePairCommand}" />
+          <Button Classes="ghost"
+                  Content="移除常用"
+                  IsEnabled="{Binding IsNotBusy}"
+                  Command="{Binding RemoveSavedPairCommand}" />
+          <Button Classes="primary" Content="带入换算" Command="{Binding OpenConverterCommand}" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="15">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="近期走势" Classes="h2" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button Classes="ghost" Content="7天"
+                      Classes.active="{Binding Is7Days}"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ChangePeriodCommand}" CommandParameter="7" />
+              <Button Classes="ghost" Content="30天"
+                      Classes.active="{Binding Is30Days}"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ChangePeriodCommand}" CommandParameter="30" />
+              <Button Classes="ghost" Content="90天"
+                      Classes.active="{Binding Is90Days}"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ChangePeriodCommand}" CommandParameter="90" />
+            </StackPanel>
+          </Grid>
+          <controls:RateLineChart Points="{Binding ChartPoints}" Height="330" />
+          <TextBlock Text="{Binding RangeText}"
+                     Classes="muted"
+                     HorizontalAlignment="Right" />
+          <TextBlock Text="{Binding SaveStatus}"
+                     Foreground="{Binding SaveStatusIsSuccess, Converter={StaticResource BoolToBrushConverter}}"
+                     IsVisible="{Binding SaveStatus, Converter={StaticResource StringNotEmptyConverter}}" />
+          <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsBusy}" />
+          <Border IsVisible="{Binding HasError}"
+                  Background="#FEF1F1"
+                  CornerRadius="10"
+                  Padding="12">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource NegativeBrush}" />
+              <Button Classes="ghost"
+                      Content="重试"
+                      HorizontalAlignment="Left"
+                      Command="{Binding RetryCommand}" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding StatusText}"
+                     Classes="caption"
+                     IsVisible="{Binding StatusText, Converter={StaticResource StringNotEmptyConverter}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="soft">
+        <TextBlock Text="走势使用接口实际返回的日期数据，不补齐缺失日期；周末是否更新取决于数据提供者。"
+                   Classes="muted" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

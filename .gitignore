@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/*.suo
+**/*.log
+TestResults/
+coverage*/
+*.tmp
+*.bak
+.runtime-data/
+data/
+.local-data-backup/

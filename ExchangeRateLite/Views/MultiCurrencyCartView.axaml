@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:MultiCurrencyCartViewModel"
+             x:Class="ExchangeRateLite.Views.MultiCurrencyCartView"
+             x:Name="CartRoot">
+  <ScrollViewer>
+    <StackPanel Margin="30" Spacing="20">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h1" Text="多币种购物车" />
+        <TextBlock Classes="muted"
+                   Text="把不同币种的价格项目统一换算到同一种结算币种。" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="1.25*,0.75*">
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <TextBlock Text="{Binding FormTitle}" Classes="h2" />
+            <Grid ColumnDefinitions="1.25*,0.75*">
+              <StackPanel Spacing="6">
+                <TextBlock Text="项目名称（可选）" Classes="caption" />
+                <TextBox Text="{Binding ItemLabel}"
+                         PlaceholderText="例如：酒店、咖啡、礼物"
+                         IsEnabled="{Binding IsNotBusy}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0">
+                <TextBlock Text="币种" Classes="caption" />
+                <ComboBox ItemsSource="{Binding Currencies}"
+                          SelectedItem="{Binding ItemCurrency}"
+                          IsTextSearchEnabled="True"
+                          IsEnabled="{Binding IsNotBusy}"
+                          DisplayMemberBinding="{Binding Label}" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Spacing="6">
+                <TextBlock Text="单价" Classes="caption" />
+                <TextBox Text="{Binding UnitPriceText}" IsEnabled="{Binding IsNotBusy}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0">
+                <TextBlock Text="数量" Classes="caption" />
+                <TextBox Text="{Binding QuantityText}" IsEnabled="{Binding IsNotBusy}" />
+              </StackPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="保存项目"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding SaveItemCommand}" />
+              <Button Classes="ghost" Content="取消编辑"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding CancelEditCommand}" />
+            </StackPanel>
+            <Border IsVisible="{Binding HasError}"
+                    Background="#FEF1F1"
+                    CornerRadius="10"
+                    Padding="12">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource NegativeBrush}" />
+                <Button Classes="ghost"
+                        Content="刷新"
+                        HorizontalAlignment="Left"
+                        Command="{Binding RetryCommand}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Margin="20,0,0,0">
+          <StackPanel Spacing="14">
+            <TextBlock Text="结算摘要" Classes="h2" />
+            <StackPanel Spacing="6">
+              <TextBlock Text="结算币种" Classes="caption" />
+              <ComboBox ItemsSource="{Binding Currencies}"
+                        SelectedItem="{Binding SelectedSettlementCurrency}"
+                        DisplayMemberBinding="{Binding Label}"
+                        IsTextSearchEnabled="True"
+                        IsEnabled="{Binding IsNotBusy}"
+                        behaviors:SelectionChangedCommandBehavior.Command="{Binding SettlementChangedCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding TotalText}" Classes="metric" />
+            <TextBlock Text="{Binding EffectiveItemCountText}" Classes="caption" />
+            <TextBlock Text="{Binding DataInfo}" Classes="caption" TextWrapping="Wrap" />
+            <Border Background="#FFF4E5" CornerRadius="10" Padding="12"
+                    IsVisible="{Binding HasInvalidItems}">
+              <TextBlock Text="有项目未计入总计，请查看项目状态。" Foreground="{StaticResource NegativeBrush}" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="ghost"
+                      Content="刷新汇率"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding RefreshCommand}" />
+              <Button Classes="ghost"
+                      Content="清空购物车"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Command="{Binding ClearCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding StatusText}" Classes="caption" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Text="购物清单" Classes="h2" />
+          <Border IsVisible="{Binding IsEmpty}" Background="#F4F7FB" CornerRadius="12" Padding="18">
+            <TextBlock Text="购物车还是空的。添加上方项目后会自动计算合计。"
+                       Classes="muted" />
+          </Border>
+          <ItemsControl ItemsSource="{Binding Lines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CartLineRow">
+                <Border BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="0,0,0,12"
+                        Margin="0,0,0,12">
+                  <Grid ColumnDefinitions="1.3*,1*,1*,Auto">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding CurrencyCode}" Classes="caption" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                      <TextBlock Text="{Binding UnitPriceText}" Classes="caption" />
+                      <TextBlock Text="{Binding QuantityText}" Classes="caption" />
+                      <TextBlock Text="{Binding OriginalText}" />
+                      <TextBlock Text="{Binding StatusText}"
+                                 Classes="caption"
+                                 Foreground="{StaticResource NegativeBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0">
+                      <TextBlock Text="{Binding SettlementText}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                IsEnabled="{Binding #CartRoot.((vm:MultiCurrencyCartViewModel)DataContext).IsNotBusy}">
+                      <Button Classes="ghost" Content="编辑"
+                              Command="{Binding #CartRoot.((vm:MultiCurrencyCartViewModel)DataContext).EditItemCommand}"
+                              CommandParameter="{Binding}" />
+                      <Button Classes="ghost" Content="删除"
+                              Command="{Binding #CartRoot.((vm:MultiCurrencyCartViewModel)DataContext).DeleteItemCommand}"
+                              CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             x:DataType="vm:MainViewModel"
+             x:Class="ExchangeRateLite.Views.MainView"
+             x:Name="MainRoot">
+  <Grid ColumnDefinitions="226,*" Background="{StaticResource PageBackgroundBrush}">
+    <Border Grid.Column="0" Background="#14213D" Padding="18,24">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" Margin="8,0,0,30">
+          <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource AccentBrush}">
+            <TextBlock Text="↔" Foreground="White" FontSize="21"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Exchange Rate" Foreground="White" FontWeight="SemiBold" />
+            <TextBlock Text="LITE" Foreground="#8EA4CE" FontSize="10" />
+          </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding MenuItems}">
+            <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MenuItemViewModel">
+                <Button Classes="menu"
+                        Classes.accent="{Binding IsSelected}"
+                        Command="{Binding #MainRoot.((vm:MainViewModel)DataContext).NavigateMenuCommand}"
+                        CommandParameter="{Binding}"
+                        Margin="0,0,0,4">
+                  <Grid ColumnDefinitions="28,*">
+                    <TextBlock Text="{Binding Glyph}"
+                               Foreground="#F2F6FF"
+                               FontSize="16" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Name}"
+                               Foreground="#F2F6FF"
+                               Margin="8,0,0,0" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2"
+                   Text="公开参考汇率 · 本地优先"
+                   Foreground="#7F93B8"
+                   FontSize="11"
+                   Margin="8,16,0,0" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="70,*">
+      <Border Grid.Row="0"
+              Background="White"
+              BorderBrush="{StaticResource LineBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="24,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+          <Button Grid.Column="0"
+                  Classes="ghost"
+                  Content="← 返回"
+                  Command="{Binding GoBackCommand}"
+                  IsVisible="{Binding CanGoBack}"
+                  Margin="0,0,16,0" />
+          <TextBlock Grid.Column="1"
+                     Text="{Binding Title}"
+                     FontSize="20"
+                     FontWeight="SemiBold"
+                     VerticalAlignment="Center" />
+          <StackPanel Grid.Column="2"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Right">
+            <TextBlock Text="{Binding Content.StatusText}"
+                       Classes="caption"
+                       HorizontalAlignment="Right" />
+            <TextBlock Text="{Binding Content.HeaderDataInfo}"
+                       Classes="caption"
+                       HorizontalAlignment="Right" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <ContentControl Grid.Row="1" Content="{Binding Content}" />
+    </Grid>
+  </Grid>
+</UserControl>

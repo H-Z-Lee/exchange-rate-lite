@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding InitializeCommand}"
+             x:DataType="vm:InitializationViewModel"
+             x:Class="ExchangeRateLite.Views.InitializationView">
+  <Grid Background="{StaticResource PageBackgroundBrush}">
+    <Border Classes="card"
+            Width="560"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Padding="42">
+      <StackPanel Spacing="20">
+        <Border Width="64" Height="64" CornerRadius="18" Background="{StaticResource AccentBrush}">
+          <TextBlock Text="↔"
+                     FontSize="32"
+                     Foreground="White"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h1" Text="Exchange Rate Lite" />
+          <TextBlock Classes="muted"
+                     Text="正在准备币种目录、汇率缓存和本地工作区。"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+        <ProgressBar IsIndeterminate="True"
+                     IsVisible="{Binding IsBusy}"
+                     Height="6" />
+        <TextBlock Text="{Binding CurrentStepText}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding StatusText}" Classes="muted" />
+        <TextBlock Text="{Binding CacheSummary}"
+                   Classes="caption"
+                   IsVisible="{Binding CacheSummary, Converter={StaticResource StringNotEmptyConverter}}" />
+        <TextBlock Text="{Binding LastAttemptText}"
+                   Classes="caption"
+                   IsVisible="{Binding LastAttemptText, Converter={StaticResource StringNotEmptyConverter}}" />
+        <Border IsVisible="{Binding HasError}"
+                Background="#FEF1F1"
+                CornerRadius="10"
+                Padding="14">
+          <TextBlock Text="{Binding ErrorMessage}"
+                     Foreground="{StaticResource NegativeBrush}"
+                     TextWrapping="Wrap" />
+        </Border>
+        <Border IsVisible="{Binding HasWarning}"
+                Background="#FFF4E5"
+                CornerRadius="10"
+                Padding="14">
+          <TextBlock Text="{Binding WarningMessage}"
+                     Foreground="#8A5A00"
+                     TextWrapping="Wrap" />
+        </Border>
+        <Button Classes="primary"
+                Content="继续进入应用"
+                HorizontalAlignment="Left"
+                Command="{Binding ContinueCommand}"
+                IsVisible="{Binding HasWarning}" />
+        <Button Classes="primary"
+                Content="重试"
+                HorizontalAlignment="Left"
+                Command="{Binding RetryCommand}"
+                IsVisible="{Binding HasError}" />
+        <TextBlock Classes="caption"
+                   Text="汇率来自 Frankfurter 公开参考数据，仅用于查询和估算。" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:models="using:ExchangeRateLite.Library.Models"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:WatchlistViewModel"
+             x:Class="ExchangeRateLite.Views.WatchlistView"
+             x:Name="WatchRoot">
+  <ScrollViewer>
+    <StackPanel Margin="30" Spacing="20">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h1" Text="常用货币对" />
+          <TextBlock Classes="muted" Text="保存经常查看的基准币种和目标币种组合。" />
+        </StackPanel>
+        <Button Grid.Column="1"
+                Classes="ghost"
+                Content="刷新汇率"
+                IsEnabled="{Binding IsNotBusy}"
+                Command="{Binding RefreshCommand}"
+                VerticalAlignment="Center" />
+      </Grid>
+
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,*,Auto">
+          <StackPanel Spacing="6">
+            <TextBlock Text="基准币种" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Currencies}"
+                      SelectedItem="{Binding NewBaseCurrency}"
+                      IsTextSearchEnabled="True"
+                      DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6" Margin="12,0">
+            <TextBlock Text="目标币种" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Currencies}"
+                      SelectedItem="{Binding NewQuoteCurrency}"
+                      IsTextSearchEnabled="True"
+                      DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <Button Grid.Column="2"
+                  Classes="primary"
+                  Content="添加货币对"
+                  IsEnabled="{Binding IsNotBusy}"
+                  Command="{Binding AddPairCommand}"
+                  VerticalAlignment="Bottom" />
+        </Grid>
+      </Border>
+
+      <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsBusy}" />
+      <Border IsVisible="{Binding HasError}"
+              Background="#FEF1F1"
+              CornerRadius="10"
+              Padding="12">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource NegativeBrush}" />
+          <Button Classes="ghost"
+                  Content="重试"
+                  HorizontalAlignment="Left"
+                  Command="{Binding RetryCommand}" />
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding StatusText}"
+                 Classes="caption"
+                 IsVisible="{Binding StatusText, Converter={StaticResource StringNotEmptyConverter}}" />
+
+      <Border IsVisible="{Binding IsEmpty}" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="还没有常用货币对" Classes="h2" />
+          <TextBlock Text="可以在这里添加，或者在换算页和看板中保存。" Classes="muted" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:SavedPairRate">
+            <Border Classes="card" Padding="18" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="1.1*,1.2*,Auto">
+                <StackPanel>
+                  <TextBlock Text="{Binding Pair.PairText}"
+                             FontWeight="SemiBold"
+                             FontSize="17" />
+                  <TextBlock Text="{Binding DataDateText}" Classes="caption" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
+                  <TextBlock Text="{Binding RateText}" FontSize="18" FontWeight="SemiBold" />
+                </StackPanel>
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            IsEnabled="{Binding #WatchRoot.((vm:WatchlistViewModel)DataContext).IsNotBusy}">
+                  <Button Classes="ghost" Content="↑"
+                          Command="{Binding #WatchRoot.((vm:WatchlistViewModel)DataContext).MoveUpCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="ghost" Content="↓"
+                          Command="{Binding #WatchRoot.((vm:WatchlistViewModel)DataContext).MoveDownCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="ghost" Content="详情"
+                          Command="{Binding #WatchRoot.((vm:WatchlistViewModel)DataContext).ShowDetailCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="ghost" Content="换算"
+                          Command="{Binding #WatchRoot.((vm:WatchlistViewModel)DataContext).UseConverterCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="ghost" Content="删除"
+                          Command="{Binding #WatchRoot.((vm:WatchlistViewModel)DataContext).DeletePairCommand}"
+                          CommandParameter="{Binding}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

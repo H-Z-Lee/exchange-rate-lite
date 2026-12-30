@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="using:ExchangeRateLite.Behaviors"
+             xmlns:models="using:ExchangeRateLite.Library.Models"
+             xmlns:vm="using:ExchangeRateLite.Library.ViewModels"
+             behaviors:LoadCommandBehavior.Command="{Binding LoadCommand}"
+             x:DataType="vm:RateBoardViewModel"
+             x:Class="ExchangeRateLite.Views.RateBoardView"
+             x:Name="BoardRoot">
+  <Grid RowDefinitions="Auto,*">
+    <Grid Margin="30,24,30,16" ColumnDefinitions="*,Auto,Auto">
+      <StackPanel Spacing="5">
+        <TextBlock Classes="h1" Text="汇率看板" />
+        <TextBlock Classes="muted" Text="{Binding DataInfo}" />
+        <TextBlock Classes="caption"
+                   Text="不同币种可能来自不同数据提供者，因此汇率日期可能不同。" />
+        <TextBlock Classes="caption"
+                   Text="涨跌表示基准货币兑换汇率的变动，不等同于币种绝对强弱。" />
+      </StackPanel>
+      <ComboBox Grid.Column="1"
+                MinWidth="190"
+                ItemsSource="{Binding Currencies}"
+                SelectedItem="{Binding SelectedBaseCurrency}"
+                DisplayMemberBinding="{Binding Label}"
+                IsTextSearchEnabled="True"
+                IsEnabled="{Binding IsNotBusy}"
+                behaviors:SelectionChangedCommandBehavior.Command="{Binding BaseChangedCommand}"
+                Margin="12,0"
+                VerticalAlignment="Center" />
+      <Button Grid.Column="2"
+              Classes="primary"
+              Content="刷新"
+              IsEnabled="{Binding IsNotBusy}"
+              Command="{Binding RefreshCommand}"
+              VerticalAlignment="Center" />
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="30,0,30,26" RowDefinitions="Auto,*">
+      <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,12">
+        <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsBusy}" />
+        <Border IsVisible="{Binding HasError}"
+                Background="#FEF1F1"
+                CornerRadius="10"
+                Padding="12">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="{StaticResource NegativeBrush}"
+                       TextWrapping="Wrap" />
+            <Button Classes="ghost"
+                    Content="重试"
+                    HorizontalAlignment="Left"
+                    Command="{Binding RetryCommand}" />
+          </StackPanel>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding StatusText}" Classes="caption" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="ghost"
+                    Content="对比主要币种"
+                    Command="{Binding OpenComparisonCommand}" />
+            <Button Classes="ghost"
+                    Content="用此基准做目标金额反查"
+                    Command="{Binding OpenReverseSearchCommand}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+
+      <TabControl Grid.Row="1">
+        <TabItem Header="汇率列表">
+          <ScrollViewer Margin="0,10,0,0">
+            <StackPanel Spacing="10">
+              <Border IsVisible="{Binding IsEmpty}" Classes="soft">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="当前没有可显示的汇率。"
+                             FontWeight="SemiBold" />
+                  <TextBlock Text="请检查网络后重试，或切换基准币种。"
+                             Classes="muted" />
+                  <Button Classes="ghost"
+                          Content="重试"
+                          HorizontalAlignment="Left"
+                          Command="{Binding RetryCommand}" />
+                </StackPanel>
+              </Border>
+              <ItemsControl ItemsSource="{Binding RateRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:RateBoardRow">
+                  <Border Classes="card"
+                          Padding="18"
+                          Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="1.1*,1*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Currency.Code}"
+                                   FontWeight="SemiBold"
+                                   FontSize="16" />
+                        <TextBlock Text="{Binding Currency.DisplayName}" Classes="muted" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
+                        <TextBlock Text="{Binding RateText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding DataDateText}" Classes="caption" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2"
+                                  Orientation="Horizontal"
+                                  Spacing="6"
+                                  IsEnabled="{Binding #BoardRoot.((vm:RateBoardViewModel)DataContext).IsNotBusy}"
+                                  VerticalAlignment="Center">
+                        <Button Classes="ghost"
+                                Content="详情"
+                                Command="{Binding #BoardRoot.((vm:RateBoardViewModel)DataContext).ShowDetailCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="ghost"
+                                Content="换算"
+                                Command="{Binding #BoardRoot.((vm:RateBoardViewModel)DataContext).UseConverterCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Classes="ghost"
+                                Content="保存"
+                                Command="{Binding #BoardRoot.((vm:RateBoardViewModel)DataContext).SavePairCommand}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="最近两日汇率变化">
+          <ScrollViewer Margin="0,10,0,0">
+            <StackPanel>
+              <Grid ColumnDefinitions="*,*">
+              <Border Grid.Column="0" Classes="card">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="汇率上行（基准币视角）"
+                             Classes="h2"
+                             Foreground="{StaticResource PositiveBrush}" />
+                  <ItemsControl ItemsSource="{Binding TopGains}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StrengthRow">
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              RowDefinitions="Auto,Auto"
+                              Margin="0,0,0,10">
+                          <TextBlock Text="{Binding CurrencyLabel}" />
+                          <TextBlock Grid.Column="1"
+                                     Text="{Binding RateText}"
+                                     Margin="0,0,12,0"
+                                     Classes="muted" />
+                          <TextBlock Grid.Column="2"
+                                     Text="{Binding ChangeText}"
+                                     Foreground="{StaticResource PositiveBrush}"
+                                     FontWeight="SemiBold" />
+                          <TextBlock Grid.Row="1"
+                                     Grid.Column="1"
+                                     Grid.ColumnSpan="2"
+                                     Text="{Binding DateText}"
+                                     Classes="caption"
+                                     HorizontalAlignment="Right" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+                <Border Grid.Column="1" Classes="card" Margin="18,0,0,0">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="汇率下行（基准币视角）"
+                             Classes="h2"
+                             Foreground="{StaticResource NegativeBrush}" />
+                  <ItemsControl ItemsSource="{Binding TopLosses}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StrengthRow">
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              RowDefinitions="Auto,Auto"
+                              Margin="0,0,0,10">
+                          <TextBlock Text="{Binding CurrencyLabel}" />
+                          <TextBlock Grid.Column="1"
+                                     Text="{Binding RateText}"
+                                     Margin="0,0,12,0"
+                                     Classes="muted" />
+                          <TextBlock Grid.Column="2"
+                                     Text="{Binding ChangeText}"
+                                     Foreground="{StaticResource NegativeBrush}"
+                                     FontWeight="SemiBold" />
+                          <TextBlock Grid.Row="1"
+                                     Grid.Column="1"
+                                     Grid.ColumnSpan="2"
+                                     Text="{Binding DateText}"
+                                     Classes="caption"
+                                     HorizontalAlignment="Right" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                </Border>
+              </Grid>
+              <Border IsVisible="{Binding HasStrengthData, Converter={StaticResource InverseBoolConverter}}"
+                      Classes="soft"
+                      Margin="0,12,0,0">
+                <TextBlock Text="使用最近两个有效发布日比较。两日数据齐全且汇率有变动的币种才会列入涨跌榜。"
+                           Classes="muted" />
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </Grid>
+</UserControl>
